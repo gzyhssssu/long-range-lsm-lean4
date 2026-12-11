@@ -1,0 +1,4 @@
+/.lake
+setup*.log
+setup*.sh
+should_fail

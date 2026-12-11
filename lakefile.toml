@@ -1,0 +1,16 @@
+name = "LSM"
+version = "0.1.0"
+defaultTargets = ["LSM"]
+
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "QICLean"
+git = "https://github.com/LionSR/QICLean.git"
+rev = "476c99ebf3866f2ef16565926945b9892886720e"
+
+[[lean_lib]]
+name = "LSM"

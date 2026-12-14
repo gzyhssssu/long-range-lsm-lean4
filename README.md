@@ -1,72 +1,69 @@
-# Long-Range Lieb–Schultz–Mattis Constraints Below Inverse-Square Decay (Lean 4)
+# Long-range Lieb–Schultz–Mattis theorem for XXZ rings
 
-End-to-end **Lean 4** formal verification and exact-diagonalization (ED) suite for Theorem 1 (T3.1) of *"Lieb–Schultz–Mattis constraints below inverse-square decay in spin-$\tfrac{1}{2}$ XXZ rings"* (Su Yiheng, Department of Physics, National University of Singapore).
+Lean 4 proofs and exact-diagonalization data for *Lieb–Schultz–Mattis theorem for XXZ rings with power-law exchange at all α > 1*, by Su Yiheng (National University of Singapore).
 
-## Main Result
+**Result.** A translation-invariant XXZ ring with one half-odd-integer spin per site, even length, and two-body exchange bounded by $|J^z(r)|+|J^\perp(r)|\le C r^{-\alpha}$ cannot have a unique ground state with a uniform gap for any $\alpha>1$. The exchange signs can be frustrated. The gap is measured in the full Hilbert space, not just a fixed magnetization sector.
 
-Consider a translation-invariant spin-$\tfrac{1}{2}$ ring of even length $L = 2M \ge 4$ with two-body $O(2)$-symmetric XXZ exchange
-$$H_L = \sum_{i < j} \left[ J_z(d_L(i,j))\, S_i^z S_j^z + J_\perp(d_L(i,j))\, (S_i^x S_j^x + S_i^y S_j^y) \right],$$
-obeying $|J_z(r)| + |J_\perp(r)| \le C r^{-\alpha}$ for $1 < \alpha \le 2$ ($C > 0$). Feeding the double-commutator ($f$-sum) bound on the static transverse structure factor back into the LSM variational twist proves, without assuming spatial decay of correlations, that inverse-square decay $\alpha = 2$ is **not** the true LSM threshold on rings:
+**Idea.** A spectral gap bounds the twist energy by fluctuations of the spin current. A random partition of the sites lets us bound those fluctuations by a sum of *squared* current amplitudes. This is what makes the bound vanish even for $1<\alpha\le 2$, without a clustering assumption, area law or Lieb–Robinson bound.
 
-| Paper Statement | Formalized Lean 4 Target | File | Verified Property |
-| :--- | :--- | :--- | :--- |
-| Theorem 1(i), Eq. (4) | `LSM.t31_i` (`LSM.Spec.T31_i`) | [`LSM/T31/PartI.lean`](LSM/T31/PartI.lean) | $\delta \le C(b_\alpha/2)^{2/3}\zeta(\alpha)^{1/3} L^{1-2\alpha/3}$ (arbitrary signs) |
-| Theorem 1(i), exclusion | `LSM.t31_i_noUGUGS` (`LSM.Spec.T31_i_noUGUGS`) | [`LSM/T31/PartI.lean`](LSM/T31/PartI.lean) | No uniformly gapped unique ground state for $3/2 < \alpha \le 2$ |
-| Theorem 1(ii), Eq. (5) | `LSM.t31_ii_filter` | [`LSM/T31/PartII.lean`](LSM/T31/PartII.lean) | Gaussian spectral-filter + Lieb–Robinson bound for all $b > 0$ |
-| Theorem 1(ii), $\alpha = 3/2$ size bound | `LSM.t31_ii_bound` (`LSM.Spec.T31_ii_bound`) | [`LSM/T31/PartII.lean`](LSM/T31/PartII.lean) | Explicit ring-size upper bound at $\alpha = 3/2$ for gap $\ge d_0 > 0$ |
-| Theorem 1(ii), $\alpha = 3/2$ exclusion | `LSM.t31_ii_noUGUGS` (`LSM.Spec.T31_ii_noUGUGS`) | [`LSM/T31/PartII.lean`](LSM/T31/PartII.lean) | No uniformly gapped unique ground state at $\alpha = 3/2$ |
-| Theorem 1(ii), gap ceiling | `LSM.t31_ii_ceiling` (`LSM.Spec.T31_ii_ceiling`) | [`LSM/T31/PartII.lean`](LSM/T31/PartII.lean) | Uniform gap ceiling $d_0 \le 4C\zeta(\alpha)\sqrt{(3/2-\alpha)/(\alpha-1)}$ on $1 < \alpha < 3/2$ |
-| Theorem 1(iii), Eq. (6) | `LSM.t31_iii` (`LSM.Spec.T31_iii`) | [`LSM/T31/PartIII.lean`](LSM/T31/PartIII.lean) | $\delta \le C\sqrt{b_\alpha\zeta(\alpha)}\,L^{(1-\alpha)/2}$ for sign-gaugeable $J_\perp$ |
-| Theorem 1(iii), exclusion | `LSM.t31_iii_noUGUGS` (`LSM.Spec.T31_iii_noUGUGS`) | [`LSM/T31/PartIII.lean`](LSM/T31/PartIII.lean) | No uniformly gapped unique ground state on $1 < \alpha \le 2$ (gaugeable $J_\perp$) |
-| Theorem 1(iv), Fourier bound | `LSM.t31_iv` (`LSM.Spec.T31_iv`) | [`LSM/T31/PartIV.lean`](LSM/T31/PartIV.lean) | $\delta^2 \le L C\zeta(\alpha) B_F$ (arbitrary signs) |
-| Theorem 1(iv), regular tail limit | `LSM.t31_iv_BF_tendsto` (`LSM.Spec.T31_iv_BF_tendsto`) | [`LSM/T31/BF.lean`](LSM/T31/BF.lean) | $L B_F \to 0$ for eventually one-sign, nonincreasing transverse tails |
-| Theorem 1(iv), exclusion | `LSM.t31_iv_monotone_noUGUGS` (`LSM.Spec.T31_iv_monotone_noUGUGS`) | [`LSM/T31/PartIV.lean`](LSM/T31/PartIV.lean) | No uniformly gapped unique ground state on $1 < \alpha \le 2$ (regular tails) |
+## Where to start
 
-All proofs operate directly on the $2^L$-dimensional many-body spin Hilbert space (`Config L → ℂ`) with **zero `sorry`**, **zero custom axioms**, and **zero `native_decide`**, depending only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
+- [Model and theorem statements](LSM/Spec/General.lean) · [Ring result](LSM/Spec/General.lean#L128-L152) · [Open-chain result](LSM/Spec/General.lean#L161-L179)
+- [Twist and current](LSM/Gen/Main.lean) · [Random cuts](LSM/Gen/Average.lean) · [Single-bond estimate](LSM/Gen/Bond.lean) · [Current variance](LSM/Gen/Variance.lean)
+- [Numerical checks and data](ed_check/) · [Earlier spin-1/2 result](https://github.com/gzyhssssu/long-range-lsm-lean4/tree/d0a21529e70b25a9789739b91f86dc59137d5295)
 
-## Trusted Computing Base (TCB)
+## Manuscript to Lean
 
-To audit what has been machine-checked, only three compact components need to be inspected:
+The theorem names below are in the `LSM` namespace. The main bound allows arbitrary spin, real symmetric couplings and arbitrary twist angles. The ring exclusion additionally needs one-site translation symmetry and half-odd-integer spin. The open-chain corollary is a necessary condition for a unique gapped phase, **not** an exclusion theorem for open chains.
 
-1. **Definitions and locked statements (~150 lines total):**
-   - [`LSM/Spec/Defs.lean`](LSM/Spec/Defs.lean): spin-$\tfrac{1}{2}$ matrices `Sz`, `Sx`, `Sy`, ring distance `ringDist`, exchange Hamiltonian `exchangeH`, decay envelope `InClass`, `UniqueGapped`, `HasUGUGS`, twist coefficients `twistCoeff`, and `BF`.
-   - [`LSM/Spec/Statements.lean`](LSM/Spec/Statements.lean): the 10 locked target propositions (`T31_i` through `T31_iv_monotone_noUGUGS`), plus the all-$b$ spectral-filter bound `LSM.t31_ii_filter` in [`LSM/T31/PartII.lean`](LSM/T31/PartII.lean).
-2. **External ground-space and spectral-gap definitions (pinned dependency):**
-   - `ManyBody.groundSpace` and `ManyBody.IsGapped` from [`LionSR/QICLean`](https://github.com/LionSR/QICLean/blob/476c99ebf3866f2ef16565926945b9892886720e/QICLean/ManyBody/Hamiltonian/GroundSpace.lean) (pinned at commit `476c99ebf3866f2ef16565926945b9892886720e`), together with `mathlib4` at `v4.37.0-rc2`.
-3. **The Lean 4 kernel (`v4.37.0-rc2`)** and the standalone gate checker [`scripts/Gate.lean`](scripts/Gate.lean).
+| Manuscript | Lean theorem(s) | Proof |
+| --- | --- | --- |
+| Theorem 1: real twist expectation and two-sided twist-energy bound, including the constant | `gen_main` | [Main](LSM/Gen/Main.lean) |
+| Corollary 1: orthogonality, finite-size bound and all three gap rates | `gen_ringBound`, `gen_ringRates` | [Ring](LSM/Gen/Ring.lean), [Rates](LSM/Gen/Rates.lean) |
+| Corollary 1: no uniformly gapped unique ground state, even for size-dependent profiles | `gen_ringExclusion` | [Corollaries](LSM/Gen/Corollaries.lean) |
+| Fixed summable profiles with the additional weighted-square condition | `gen_summableExclusion` | [Ring](LSM/Gen/Ring.lean) |
+| Corollary 2: open-chain bound and uniform limit of the twist expectation to +1 | `gen_openBound`, `gen_openLimit` | [Open](LSM/Gen/Open.lean) |
+| Agreement with the original spin-1/2 model and exclusion in its notation | `gen_spinHalf`, `gen_spinHalfExclusion` | [Half](LSM/Gen/Half.lean), [Corollaries](LSM/Gen/Corollaries.lean) |
+| Appendix A, Proposition 1: faster spin-1/2 bounds for $1<\alpha\le 2$ | `t31_i`, `t31_iii` | [Part I](LSM/T31/PartI.lean), [Part III](LSM/T31/PartIII.lean) |
 
-Note on exact scope: the 10 locked gate targets certify all headline finite-size bounds, the $\alpha=3/2$ cutoff and ceiling, the qualitative limit $LB_F \to 0$, and all no-UGUGS exclusions across Parts (i)–(iv); the all-$b$ filter inequality Eq. (5) is proved directly as `LSM.t31_ii_filter` (used by all three Part (ii) gate theorems), while the parenthetical logarithmic decay rates $O(L^{1-\alpha}\log L)$ / $O(L^{-1}\log^2 L)$ in Part (iv) are not separately locked as top-level targets.
+The formal statements use a positive lower bound on the full gap and an upper bound on the interaction strength. The numerical data and discussion (including the ladder extension and the further rates above α = 2 in Appendix A) are not Lean theorems.
 
-## Reproducing the Lean 4 Verification
+[LSM/Open](LSM/Open/Main.lean) is the intermediate spin-1/2 **ring** proof for the previously open range, not the open-chain corollary. [LSM/T31](LSM/T31/) contains the earlier spin-1/2 results. The general proof does not assume those results.
 
-Requires [`elan`](https://github.com/leanprover/elan) (which automatically installs `leanprover/lean4:v4.37.0-rc2`).
+## Verify the proofs
+
+Install [elan](https://github.com/leanprover/elan) and Git. The Lean toolchain and library revisions are pinned in [lean-toolchain](lean-toolchain) and [lake-manifest.json](lake-manifest.json). From the repository root:
 
 ```bash
 lake exe cache get
-lake build LSM
 bash scripts/verify.sh
 ```
 
-`scripts/verify.sh` runs `scripts/Gate.lean` on all 10 locked statements (verifying exact locked types and that only `propext`, `Classical.choice`, `Quot.sound` are used), checks axioms for `LSM.t31_ii_filter`, and confirms zero occurrences of `sorry`, `admit`, `axiom`, `native_decide`, or `unsafe` across `LSM/`.
+The script builds `LSM` and runs [Gate.lean](scripts/Gate.lean) on **21 theorem/statement pairs**: 9 general-spin targets and 12 earlier spin-1/2 targets. It checks exact statement names and rejects dependencies on axioms other than `propext`, `Classical.choice` and `Quot.sound`. It also prints the axioms of the original spectral-filter lemma. To audit the meaning of the statements, compare the [model definitions](LSM/Spec/General.lean), [shared definitions](LSM/Spec/Defs.lean) and QICLean's [ground-space and gap definitions](https://github.com/LionSR/QICLean/blob/476c99ebf3866f2ef16565926945b9892886720e/QICLean/ManyBody/Hamiltonian/GroundSpace.lean) with the paper.
 
-## Reproducing the Exact-Diagonalization (ED) Checks
+## Reproduce the numerical checks
 
-The [`ed_check/`](ed_check/) directory contains deterministic, seeded Python/NumPy/SciPy scripts verifying every intermediate identity and inequality of the proof on rings up to $L = 18$ (3,669 unique-ground-state instances across 8 structured profiles and random-sign ensembles; 0 violations — full worst-case table in [`ed_check/SUMMARY.md`](ed_check/SUMMARY.md)):
+The four `results_*.json` files in [ed_check](ed_check/) contain the data used in the paper. With Python 3, NumPy, SciPy and Matplotlib installed, regenerate the two figures and the LaTeX table without running any diagonalizations:
 
 ```bash
 cd ed_check
-python ed_check_t31.py main   --Lmax 18 --alphas 1.2,1.5,1.6,1.75,2.0 --nrand 6 --out results_main.json
-python ed_check_t31.py random --alphas 1.2,1.5,1.6,1.75,2.0 --samples 400 --out results_random.json
-python ed_check_t31.py filter --alphas 1.2,1.5,1.75,2.0 --nrand 4 --out results_filter.json
-python ed_check_t31.py lr     --alphas 1.2,1.5,2.0 --out results_lr.json
-python ed_check_t31.py bf     --alphas 1.1,1.2,1.5,1.8,2.0 --out results_bf.json
-python make_table.py
+python make_figs.py
 ```
 
-## Methodology Note
+This writes `fig_rates.pdf`, `fig_ed.pdf` and `ed_table.tex` in the repository root. For a fresh calculation, run the following **from `ed_check/` in a separate checkout** (this overwrites the supplied JSON):
 
-Frontier large language models were used to assist in exploring proof strategies and drafting intermediate Lean 4 proof modules (~4,110 lines across 23 files). All statements and TCB definitions were audited independently against the manuscript, corroborated by exact diagonalization, and machine-checked by the Lean 4 kernel with zero `sorry` and standard axioms only.
+```bash
+python ed_check_current.py sector --Lmax 18 --nrand 6 --out results_sector.json
+python ed_check_current.py cut --Lmax 8 --nrand 4 --out results_cut.json
+python ed_check_general.py results_general.json
+python ed_competing.py 0.93 1.9 18 results_competing.json
+python make_figs.py
+```
 
-## License
+The three test sets include 761 spin-1/2 ring instances, 253 full-space cut instances and 688 general-coupling instances with unique ground states. The fourth script compares low-lying levels in magnetization sectors 0, 1 and 2 on rings and open chains. These are finite-size numerical checks, not proofs of the large-size limits. The older `SUMMARY.md` and `make_table.py` refer to the original T3.1 study only.
 
-Apache-2.0 (see [`LICENSE`](LICENSE)).
+## Acknowledgment and license
+
+AI agents found the current-fluctuation argument using the author's problem statement and earlier results. They also produced the Lean proofs, numerical scripts and a draft of the manuscript. The author is responsible for the work.
+
+[Apache-2.0](LICENSE)

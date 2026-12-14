@@ -41,8 +41,13 @@ def main (args : List String) : IO UInt32 := do
   | m :: pairs =>
     initSearchPath (← findSysroot)
     let env ← importModules #[{ module := m.toName }] {} (trustLevel := 0)
+    if pairs.isEmpty then IO.eprintln "No theorem/spec pairs supplied"; return 2
+    let mut passed := true
     for p in pairs do
-      match p.splitOn "=" with
-      | [t, s] => IO.println (← checkPair env t.toName s.toName).compress
-      | _ => IO.println (Json.mkObj [("ok", toJson false), ("reason", toJson s!"bad pair {p}")]).compress
-    return 0
+      let result ← match p.splitOn "=" with
+        | [t, s] => checkPair env t.toName s.toName
+        | _ => pure (Json.mkObj [("ok", toJson false), ("reason", toJson s!"bad pair {p}")])
+      IO.println result.compress
+      unless (result.getObjValAs? Bool "ok").toOption == some true do
+        passed := false
+    return if passed then 0 else 1

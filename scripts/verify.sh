@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+cd "$(dirname "$0")/.."
 
 echo "=== 1. Scanning LSM/ for forbidden keywords ==="
 if grep -rnE '\b(sorry|admit|axiom|native_decide|unsafe|implemented_by)\b' LSM.lean LSM/; then
@@ -10,10 +11,22 @@ else
 fi
 
 echo "=== 2. Building LSM from current sources ==="
-lake build LSM
+# Avoid replaying transitive import warnings from the pinned dependencies.
+lake --log-level=error build LSM
 
-echo "=== 3. Running Gate.lean on all 10 locked targets ==="
+echo "=== 3. Checking 9 general-spin and 12 spin-1/2 targets ==="
 lake env lean --run scripts/Gate.lean LSM \
+  LSM.gen_main=LSM.Spec.Gen.Main \
+  LSM.gen_ringBound=LSM.Spec.Gen.RingBound \
+  LSM.gen_ringRates=LSM.Spec.Gen.RingRates \
+  LSM.gen_ringExclusion=LSM.Spec.Gen.RingExclusion \
+  LSM.gen_summableExclusion=LSM.Spec.Gen.SummableExclusion \
+  LSM.gen_openBound=LSM.Spec.Gen.OpenBound \
+  LSM.gen_openLimit=LSM.Spec.Gen.OpenLimit \
+  LSM.gen_spinHalf=LSM.Spec.Gen.SpinHalf \
+  LSM.gen_spinHalfExclusion=LSM.Spec.Gen.SpinHalfExclusion \
+  LSM.open_noUGUGS=LSM.Spec.Open_noUGUGS \
+  LSM.open_threshold_below=LSM.Spec.Open_threshold_below \
   LSM.t31_i=LSM.Spec.T31_i \
   LSM.t31_i_noUGUGS=LSM.Spec.T31_i_noUGUGS \
   LSM.t31_ii_bound=LSM.Spec.T31_ii_bound \

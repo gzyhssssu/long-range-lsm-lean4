@@ -2,3 +2,8 @@
 setup*.log
 setup*.sh
 should_fail
+__pycache__/
+/ed_check/fig_*.png
+/fig_rates.pdf
+/fig_ed.pdf
+/ed_table.tex

@@ -1,5 +1,9 @@
 import LSM.Spec.Statements
+import LSM.Spec.Open
+import LSM.Spec.General
 import LSM.T31.PartI
 import LSM.T31.PartIII
 import LSM.T31.PartIV
 import LSM.T31.PartII
+import LSM.Open.Main
+import LSM.Gen.Corollaries
